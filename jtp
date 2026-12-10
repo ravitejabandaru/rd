@@ -1,0 +1,16 @@
+Don't change the framework; tighten it. Your own table shows the model isn't the main problem. About 19 of the ~31 issues are spec misses or spec gaps, and switching models won't fix either. Each bucket needs its own fix:
+
+- **Built differently from the spec (~10):** Before any code is written, have the agent break the Jira story into numbered atomic requirements (REQ-01, REQ-02…). The PR then has to map every REQ to a diff hunk and a test, and a separate reviewer pass fails the run if any REQ has no mapping. Things like "Accounts to Freeze shown twice" or "attempt as text instead of radio" would get caught there.
+- **Platform behaviour we didn't know (~6):** Learnings written as prose get ignored, and how much depends on the model. Turn each one into a deterministic check. For example, a JSON-schema or lint rule on the renderer configs: `value` not `defaultValue`, checkbox requires `type`, a radio can't drive a dependent list. A failed check is identical for every model. That's how you get "same output with any model".
+- **Spec silent or contradictory (~9):** Add a clarify tollgate. The agent lists open questions for Chandna before it builds and doesn't fill the gaps by guessing.
+- **Regressions (~3):** Take snapshots of the rendered configs for sections the story doesn't touch, and fail the run on any unexpected change to them (that's what would have caught the dropped section names and the hidden checklist).
+- **Scope change (~3):** That's process, not the tool. Version the spec per change so the agent works from deltas.
+
+**Your enriched spec idea is right.** Layer it like this: Jira story → requirements checklist → platform context pulled in for the components the story touches → plan → tasks. This is spec-driven development, and the public tools are worth borrowing from rather than adopting outright:
+
+- GitHub's open-source Spec Kit gives coding agents a CLI, templates and prompts that take work through specification, plan, tasks and implementation. It also has a project-wide "constitution" and clarify/analyze steps, and it supports 30+ agents, GitHub Copilot among them, so it fits your Copilot-only setup.
+- OpenSpec plans small, reviewable changes to existing code. That suits a brownfield Salesforce codebase better, and its change-centric deltas would handle your scope-growth problem.
+
+**On "same output with any model":** no setup will give you identical output across models. What you can make consistent is whether a run passes. Turn Chandna's story into a golden eval: replay it on every model and every tool change, and score REQ coverage plus check failures. Your Round 1–5 history is already a test suite.
+
+I'd start with the REQ traceability gate and converting the learnings into checks, since together they cover about half the issues. Want me to draft the enriched spec template and the REQ-mapping format for JTP?
